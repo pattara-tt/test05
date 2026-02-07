@@ -8,12 +8,11 @@ def get_conn():
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
-
+#สร้าง 4 ตารางหลัก เเละ ตาราง user
 def init_db():
     conn = get_conn()
     cur = conn.cursor()
 
-    # Users (login แบบง่าย)
     cur.execute("""
     CREATE TABLE IF NOT EXISTS Users (
         email TEXT PRIMARY KEY,

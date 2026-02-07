@@ -1,5 +1,5 @@
 from models.db import get_conn
-
+#ตรวจสอบเมลกับข้อมูลในตาราง user
 class UserRepo:
     def get_by_email(self, email: str):
         conn = get_conn()
@@ -9,7 +9,8 @@ class UserRepo:
 
 class StudentRepo:
     def list_students(self, search: str = "", school: str = "", sort_by: str = "name"):
-        # sort_by: name | age
+        # sort_by: name
+        # ถ้าชื่อเหมือนกัน sort by: โรงเรียน
         conn = get_conn()
         params = []
         where = "WHERE 1=1"
@@ -21,7 +22,7 @@ class StudentRepo:
             where += " AND school = ?"
             params.append(school)
 
-        # age sort: older first (dob earlier => older)
+        # age sort: จากมากไปน้อย
         order = "ORDER BY first_name, last_name"
         if sort_by == "age":
             order = "ORDER BY dob ASC, first_name, last_name"
@@ -163,3 +164,4 @@ class RegistrationRepo:
         """, (grade, student_id, subject_code))
         conn.commit()
         conn.close()
+        # ปิด sqlite3 connection

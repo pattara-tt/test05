@@ -21,10 +21,10 @@ class AuthService:
             st = self.students.get_by_id(user["student_id"])
             if not st:
                 raise ValueError("ไม่พบนักเรียนที่ผูกกับบัญชีนี้")
-            # ตรวจอายุ >= 15 ตาม rule
+            # ตรวจอายุ >= 15
             Validator.validate_age_at_least_15(st["dob"])
 
-        return user  # {email, role, student_id}
+        return user 
 
 class StudentService:
     def __init__(self):
@@ -54,7 +54,6 @@ class RegistrationService:
         curriculum_id = st["curriculum_id"]
         subs = self.subjects.list_by_curriculum_and_term(curriculum_id, term)
 
-        # กรอง: ยังไม่เคยลง + ผ่าน prereq (ถ้ามี ต้องมีเกรดแล้ว)
         available = []
         for s in subs:
             if self.reg.is_already_enrolled(student_id, s["subject_code"]):
@@ -67,7 +66,6 @@ class RegistrationService:
         return available
 
     def enroll(self, student_id: str, subject_code: str):
-        # enroll อย่างเดียว (prereq ถูกกรองแล้วที่ view แต่ยังกันซ้ำใน service)
         st = self.students.get_by_id(student_id)
         if not st:
             raise ValueError("ไม่พบนักเรียน")
@@ -101,7 +99,7 @@ class AdminService:
 
     def list_subjects(self, curriculum_id: str, term: int):
         return self.subjects.list_by_curriculum_and_term(curriculum_id, term)
-
+#กรอกเกรด
 class GradeService:
     VALID_GRADES = ["A","B+","B","C+","C","D+","D","F"]
 
@@ -115,11 +113,9 @@ class GradeService:
             raise ValueError("ไม่พบรายวิชา")
         enrolled = self.reg.list_enrolled_students_for_subject(subject_code)
         count = self.reg.count_enrolled(subject_code)
-        # rule: จำนวนคนลงทะเบียน ≥ 0 (count จาก DB ไม่มีติดลบอยู่แล้ว)
         return subj, enrolled, count
 
     def save_grades(self, subject_code: str, grade_map: dict):
-        # grade_map: {student_id: grade}
         for sid, g in grade_map.items():
             if g not in self.VALID_GRADES:
                 continue
